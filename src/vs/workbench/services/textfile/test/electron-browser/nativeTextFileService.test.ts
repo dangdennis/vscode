@@ -14,6 +14,7 @@ import { FileService } from '../../../../../platform/files/common/fileService.js
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { TestNativeTextFileServiceWithEncodingOverrides, TestServiceAccessor, workbenchInstantiationService } from '../../../../test/electron-browser/workbenchTestServices.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../../workingCopy/common/workingCopyFileService.js';
+import { IWorkspaceWriteProtection } from '../../../workingCopy/common/workspaceWriteProtection.js';
 import { WorkingCopyService } from '../../../workingCopy/common/workingCopyService.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
@@ -38,7 +39,7 @@ suite('Files - NativeTextFileService', function () {
 
 		const collection = new ServiceCollection();
 		collection.set(IFileService, fileService);
-		collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, disposables.add(new UriIdentityService(fileService)))));
+		collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, instantiationService.invokeFunction(accessor => accessor.get(IWorkspaceWriteProtection)), disposables.add(new UriIdentityService(fileService)))));
 
 		service = disposables.add(instantiationService.createChild(collection).createInstance(TestNativeTextFileServiceWithEncodingOverrides));
 		disposables.add(<TextFileEditorModelManager>service.files);

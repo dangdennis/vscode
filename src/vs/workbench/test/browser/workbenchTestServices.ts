@@ -200,6 +200,7 @@ import { IWorkingCopy, IWorkingCopyBackupMeta, IWorkingCopyIdentifier } from '..
 import { IResolvedWorkingCopyBackup, IWorkingCopyBackupService } from '../../services/workingCopy/common/workingCopyBackup.js';
 import { InMemoryWorkingCopyBackupService } from '../../services/workingCopy/common/workingCopyBackupService.js';
 import { IWorkingCopyEditorService, WorkingCopyEditorService } from '../../services/workingCopy/common/workingCopyEditorService.js';
+import { IWorkspaceWriteProtection, WorkspaceWriteProtection } from '../../services/workingCopy/common/workspaceWriteProtection.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../services/workingCopy/common/workingCopyFileService.js';
 import { IWorkingCopyService, WorkingCopyService } from '../../services/workingCopy/common/workingCopyService.js';
 import { IActivityService } from '../../services/activity/common/activity.js';
@@ -304,6 +305,7 @@ export function workbenchInstantiationService(
 	instantiationService.stub(IProgressService, new TestProgressService());
 	const workspaceContextService = new TestContextService(TestWorkspace);
 	instantiationService.stub(IWorkspaceContextService, workspaceContextService);
+	instantiationService.stub(IWorkspaceWriteProtection, disposables.add(new WorkspaceWriteProtection(workspaceContextService)));
 	const configService = overrides?.configurationService ? overrides.configurationService(instantiationService) : new TestConfigurationService({
 		files: {
 			participants: {

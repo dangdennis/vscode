@@ -18,6 +18,7 @@ import { VSBuffer } from '../../../../../base/common/buffer.js';
 import files from '../common/fixtures/files.js';
 import createSuite from '../common/textFileService.io.test.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../../workingCopy/common/workingCopyFileService.js';
+import { IWorkspaceWriteProtection } from '../../../workingCopy/common/workspaceWriteProtection.js';
 import { WorkingCopyService } from '../../../workingCopy/common/workingCopyService.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 import { TestInMemoryFileSystemProvider } from '../../../../test/browser/workbenchTestServices.js';
@@ -43,7 +44,7 @@ suite('Files - NativeTextFileService i/o', function () {
 
 			const collection = new ServiceCollection();
 			collection.set(IFileService, fileService);
-			collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, disposables.add(new UriIdentityService(fileService)))));
+			collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, instantiationService.invokeFunction(accessor => accessor.get(IWorkspaceWriteProtection)), disposables.add(new UriIdentityService(fileService)))));
 
 			service = disposables.add(instantiationService.createChild(collection).createInstance(TestNativeTextFileServiceWithEncodingOverrides));
 			disposables.add(<TextFileEditorModelManager>service.files);
