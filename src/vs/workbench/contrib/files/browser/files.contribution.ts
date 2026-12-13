@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import './workspaceWriteProtection.contribution.js';
 import * as nls from '../../../../nls.js';
 import { sep } from '../../../../base/common/path.js';
 import { EXCLUDE_EXCEPTION_KEY_PATTERN } from '../../../../base/common/glob.js';
