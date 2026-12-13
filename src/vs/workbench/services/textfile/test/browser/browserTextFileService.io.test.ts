@@ -20,6 +20,7 @@ import files from '../common/fixtures/files.js';
 import createSuite from '../common/textFileService.io.test.js';
 import { isWeb } from '../../../../../base/common/platform.js';
 import { IWorkingCopyFileService, WorkingCopyFileService } from '../../../workingCopy/common/workingCopyFileService.js';
+import { IWorkspaceWriteProtection } from '../../../workingCopy/common/workspaceWriteProtection.js';
 import { WorkingCopyService } from '../../../workingCopy/common/workingCopyService.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -47,7 +48,7 @@ if (isWeb) {
 
 				const collection = new ServiceCollection();
 				collection.set(IFileService, fileService);
-				collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, disposables.add(new UriIdentityService(fileService)))));
+				collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, instantiationService.invokeFunction(accessor => accessor.get(IWorkspaceWriteProtection)), disposables.add(new UriIdentityService(fileService)))));
 
 				service = disposables.add(instantiationService.createChild(collection).createInstance(TestBrowserTextFileServiceWithEncodingOverrides));
 				disposables.add(<TextFileEditorModelManager>service.files);

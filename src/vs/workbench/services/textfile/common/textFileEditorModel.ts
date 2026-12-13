@@ -21,6 +21,7 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { basename } from '../../../../base/common/path.js';
 import { IWorkingCopyService } from '../../workingCopy/common/workingCopyService.js';
 import { IWorkingCopyBackup, WorkingCopyCapabilities, NO_TYPE_ID, IWorkingCopyBackupMeta } from '../../workingCopy/common/workingCopy.js';
+import { IWorkspaceWriteProtection } from '../../workingCopy/common/workspaceWriteProtection.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
@@ -136,6 +137,7 @@ export class TextFileEditorModel extends BaseTextEditorModel implements ITextFil
 		@IPathService private readonly pathService: IPathService,
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IProgressService private readonly progressService: IProgressService,
+		@IWorkspaceWriteProtection private readonly workspaceProtection: IWorkspaceWriteProtection,
 		@IEditorWorkerService private readonly editorWorkerService: IEditorWorkerService,
 	) {
 		super(modelService, languageService, languageDetectionService, accessibilityService);
@@ -846,6 +848,13 @@ export class TextFileEditorModel extends BaseTextEditorModel implements ITextFil
 			this.trace('save() - ignoring auto save request for model that is in conflict or error');
 
 			return false; // if model is in save conflict or error, do not save unless save reason is explicit
+		}
+
+		if (this.workspaceProtection.protects(this.resource)) {
+			if (options.reason === SaveReason.AUTO) {
+				this.setDirty(false);
+			}
+			return false;
 		}
 
 		// Actually do save and log

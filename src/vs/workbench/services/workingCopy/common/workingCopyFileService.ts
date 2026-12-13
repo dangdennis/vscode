@@ -13,6 +13,7 @@ import { Disposable, IDisposable, toDisposable } from '../../../../base/common/l
 import { IFileService, FileOperation, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { CancellationError } from '../../../../base/common/errors.js';
+import { IWorkspaceWriteProtection } from './workspaceWriteProtection.js';
 import { IWorkingCopyService } from './workingCopyService.js';
 import { IWorkingCopy } from './workingCopy.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
@@ -331,6 +332,7 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		@IFileService private readonly fileService: IFileService,
 		@IWorkingCopyService private readonly workingCopyService: IWorkingCopyService,
 		@IInstantiationService instantiationService: IInstantiationService,
+		@IWorkspaceWriteProtection private readonly workspaceProtection: IWorkspaceWriteProtection,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
@@ -367,6 +369,10 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 	async doCreateFileOrFolder(operations: (ICreateFileOperation | ICreateOperation)[], isFile: boolean, token: CancellationToken, undoInfo?: IFileOperationUndoRedoInfo): Promise<IFileStatWithMetadata[]> {
 		if (operations.length === 0) {
 			return [];
+		}
+
+		for (const operation of operations) {
+			this.workspaceProtection.assertWritable(operation.resource);
 		}
 
 		// validate create operation before starting
@@ -421,6 +427,11 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 		// validate move/copy operation before starting
 		for (const { file: { source, target }, overwrite } of operations) {
+			if (move) {
+				this.workspaceProtection.assertWritable(source);
+			}
+			this.workspaceProtection.assertWritable(target);
+
 			const validateMoveOrCopy = await (move ? this.fileService.canMove(source, target, overwrite) : this.fileService.canCopy(source, target, overwrite));
 			if (validateMoveOrCopy instanceof Error) {
 				throw validateMoveOrCopy;
@@ -479,6 +490,7 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 		// validate delete operation before starting
 		for (const operation of operations) {
+			this.workspaceProtection.assertWritable(operation.resource);
 			const validateDelete = await this.fileService.canDelete(operation.resource, { recursive: operation.recursive, useTrash: operation.useTrash });
 			if (validateDelete instanceof Error) {
 				throw validateDelete;
